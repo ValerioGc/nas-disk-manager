@@ -62,6 +62,16 @@ export function ejectNasDisk(device: string): Promise<DiskAnswer> {
   return askDisk('eject-disk', { device }, 150_000);
 }
 
+/** The launcher runs the discovery of the volumes again, which can take a while on many disks. */
+export function mountNasDisk(device: string): Promise<DiskAnswer> {
+  return askDisk('mount-disk', { device }, 150_000);
+}
+
+/** Asks the launcher to load the NAS again over HTTPS, where passwords may be typed. */
+export function openNasHttps(): void {
+  shell.openHttps();
+}
+
 export function readNasDiskLocks(): Promise<DiskAnswer> {
   return askDisk('disk-locks', {}, 10_000);
 }

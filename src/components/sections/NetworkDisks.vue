@@ -125,8 +125,10 @@ async function forget() {
       <ul class="share_list">
         <li v-for="disk in state.disks" :key="disk.id" :data-testid="`network_${disk.id}`">
           <div>
-            <strong>{{ disk.name }}</strong>
-            <small>//{{ disk.server }}/{{ disk.share }} · {{ disk.username }}</small>
+            <strong class="nas_selectable">{{ disk.name }}</strong>
+            <small class="nas_selectable"
+              >//{{ disk.server }}/{{ disk.share }} · {{ disk.username }}</small
+            >
             <span :class="['status', { off: !disk.connected }]">
               {{ disk.connected ? t.smbConnected : t.smbDisconnected }}
             </span>

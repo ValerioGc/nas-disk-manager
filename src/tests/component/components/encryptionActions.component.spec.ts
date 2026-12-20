@@ -252,8 +252,33 @@ describe('an encrypted volume', () => {
     vi.stubGlobal('location', { ...window.location, protocol: 'http:', hostname: 'nas.local' });
     await open({ encryption: 'locked' });
 
-    expect(field('needs_https').text()).toBe(messages.en.encryptionNeedsHttps);
-    expect(field('unlock_password').attributes('disabled')).toBeDefined();
+    const openHttps = vi.spyOn(shell, 'openNasHttps').mockImplementation(() => {});
+    expect(field('needs_https').get('p').text()).toBe(messages.en.encryptionNeedsHttps);
+    expect(wrapper.find('[data-testid="unlock_password"]').exists()).toBe(false);
+    expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+    await field('open_https').trigger('click');
+    expect(openHttps).toHaveBeenCalledOnce();
+  });
+
+  it('leaves only the actions without a password on plain HTTP once the volume is open', async () => {
+    vi.stubGlobal('location', { ...window.location, protocol: 'http:', hostname: 'nas.local' });
+    await open({}, { automatic: true });
+
+    expect(field('lock_volume').attributes('disabled')).toBeUndefined();
+    expect(field('automatic_off').attributes('disabled')).toBeUndefined();
+    for (const hidden of ['password_form', 'make_recovery', 'save_header']) {
+      expect(wrapper.find(`[data-testid="${hidden}"]`).exists()).toBe(false);
+    }
+  });
+
+  it('marks an encrypted volume with a lock in the list and in its details', async () => {
+    await show([container, plainDisk({ id: 'sdc1', name: 'Plain', parent: 'sdc' })]);
+
+    expect(wrapper.find('[data-testid="encrypted_sdb1"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="encrypted_sdc1"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="details_encrypted"]').exists()).toBe(true);
+    await wrapper.findAll('[role="tab"]')[0]!.trigger('click');
+    expect(field('info_encrypted').text()).toBe(messages.en.encryptedType);
   });
 
   it('formats a data disk with encryption from its volume', async () => {
@@ -373,6 +398,18 @@ describe('an encrypted volume', () => {
     await wrapper.get('[data-testid="format_section"] .danger_button').trigger('click');
 
     expect(wrapper.get('.confirmation_modal').text()).toContain(messages.en.encryptionNeedsHttps);
-    expect(field('locked_key').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="locked_key"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="encrypt"]').exists()).toBe(false);
+  });
+
+  it('never formats in clear a disk whose encryption was asked over plain HTTP', async () => {
+    vi.stubGlobal('location', { ...window.location, protocol: 'http:', hostname: 'nas.local' });
+    await show([plainDisk()]);
+    await field('encrypt_disk').trigger('click');
+    const modal = () => wrapper.get('.confirmation_modal');
+
+    expect(wrapper.find('[data-testid="needs_https"]').exists()).toBe(true);
+    await modal().findAll('input').at(-1)!.setValue('sdb');
+    expect(modal().get('.danger_button').attributes('disabled')).toBeDefined();
   });
 });

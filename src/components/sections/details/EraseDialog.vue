@@ -1,10 +1,10 @@
 <script setup lang="ts">
 
 import { computed, ref } from 'vue';
-import { vNasModal as vModal } from '@valeriogc/nas-base-app';
+import { NasSwitch, vNasModal as vModal } from '@valeriogc/nas-base-app';
 import { MIN_PASSWORD } from '@/composables/useDiskEncryption';
 import { useDiskManager } from '@/composables/diskManagerContext';
-import { initializeNasDisk, notifyNasShell } from '@/services/nasShell';
+import { initializeNasDisk, notifyNasShell, openNasHttps } from '@/services/nasShell';
 import type { Disk, EraseMode } from '@/types';
 import { wholeDiskOf } from '@/utils/disks';
 
@@ -20,7 +20,7 @@ const label = ref(`Data-${target.value.replace(/[^a-z0-9]+/gi, '-')}`.slice(0, 1
 const confirmation = ref('');
 
 const internal = computed(() => props.disk.kind === 'local' && !props.disk.removable);
-const encrypt = ref(Boolean(props.encrypted) && internal.value);
+const encrypt = ref(Boolean(props.encrypted) && internal.value && secure);
 const automatic = ref(true);
 const password = ref('');
 const repeat = ref('');
@@ -42,6 +42,11 @@ const lockedNeedsKey = computed(() =>
 );
 const lockedReady = computed(() => !lockedNeedsKey.value || lockedKey.value.length >= MIN_PASSWORD);
 
+/** A password would be asked here, which only HTTPS allows. */
+const needsHttps = computed(
+  () => !secure && (lockedNeedsKey.value || (available.value && internal.value)),
+);
+
 /**
  * An encrypted volume always gets a password, so it never depends on the automatic key alone.
  * The automatic key is added on top when the person wants the volume open after each start.
@@ -54,6 +59,7 @@ const keysReady = computed(
 const ready = computed(
   () =>
     !submitting.value &&
+    (secure || !props.encrypted) &&
     confirmation.value === target.value &&
     Boolean(label.value.trim()) &&
     keysReady.value &&
@@ -115,17 +121,27 @@ async function erase() {
       <p>
         <strong>{{ t.initializeDevice }}:</strong> /dev/{{ target }}
       </p>
+      <div v-if="needsHttps" class="https_notice" data-testid="needs_https">
+        <p>{{ t.encryptionNeedsHttps }}</p>
+        <button
+          type="button"
+          class="secondary_button"
+          data-testid="open_https"
+          @click="openNasHttps"
+        >
+          {{ t.openHttps }}
+        </button>
+      </div>
       <template v-if="lockedNeedsKey">
         <p class="hint" data-testid="locked_volume_note">{{ t.lockedVolumeNote }}</p>
-        <p v-if="!secure" class="hint">{{ t.encryptionNeedsHttps }}</p>
-        <label
+        <label v-if="secure"
           ><span>{{ t.unlockPassword }}</span
           ><input
             v-model="lockedKey"
             name="locked_key"
             type="password"
             autocomplete="off"
-            :disabled="submitting || !secure"
+            :disabled="submitting"
             data-testid="locked_key"
         /></label>
       </template>
@@ -138,17 +154,13 @@ async function erase() {
           autocomplete="off"
           :disabled="submitting"
       /></label>
-      <template v-if="available && internal">
-        <label class="check"
-          ><input
-            v-model="encrypt"
-            name="encrypt"
-            type="checkbox"
-            :disabled="submitting || !secure"
-            data-testid="encrypt"
-          />{{ t.encryptVolume }}</label
-        >
-        <p v-if="!secure" class="hint">{{ t.encryptionNeedsHttps }}</p>
+      <div v-if="available && internal && secure" class="erase_options">
+        <NasSwitch
+          v-model="encrypt"
+          :label="t.encryptVolume"
+          :disabled="submitting"
+          testid="encrypt"
+        />
         <template v-if="encrypt">
           <p class="hint" data-testid="encrypt_description">{{ t.encryptDescription }}</p>
           <label
@@ -158,7 +170,7 @@ async function erase() {
               name="erase_password"
               type="password"
               autocomplete="new-password"
-              :disabled="submitting || !secure"
+              :disabled="submitting"
               data-testid="erase_password"
           /></label>
           <label
@@ -168,25 +180,22 @@ async function erase() {
               name="erase_repeat"
               type="password"
               autocomplete="new-password"
-              :disabled="submitting || !secure"
+              :disabled="submitting"
               data-testid="erase_repeat"
           /></label>
-          <label class="check"
-            ><input
-              v-model="automatic"
-              name="automatic"
-              type="checkbox"
-              :disabled="submitting"
-              data-testid="erase_automatic"
-            />{{ t.automaticUnlock }}</label
-          >
+          <NasSwitch
+            v-model="automatic"
+            :label="t.automaticUnlock"
+            :disabled="submitting"
+            testid="erase_automatic"
+          />
           <p class="hint">{{ automatic ? t.automaticUnlockOn : t.automaticUnlockOff }}</p>
           <p v-if="automatic && systemExposed" class="hint" data-testid="automatic_exposed">
             {{ t.automaticExposed }}
           </p>
           <p class="hint">{{ t.encryptRecoveryHint }}</p>
         </template>
-      </template>
+      </div>
       <label
         ><span
           >{{ t.confirmDevice }}: <strong>{{ target }}</strong></span
@@ -217,6 +226,30 @@ async function erase() {
 
   h2 {
     margin: 0 0 16px;
+  }
+}
+
+.erase_options {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--table-border);
+  border-radius: 10px;
+  background: var(--nas-sunken);
+
+  .app_switch {
+    margin: 4px 0;
+  }
+
+  .hint {
+    margin: 0 0 6px;
+    color: $text_soft;
+    font-size: 12px;
+  }
+
+  label:not(.app_switch) {
+    margin: 8px 0;
   }
 }
 

@@ -3,7 +3,9 @@ import {
   ejectNasDisk,
   initializeNasDisk,
   lockNasDisk,
+  mountNasDisk,
   notifyNasShell,
+  openNasHttps,
   readNasDiskLocks,
   askNasDiskCrypt,
   readNasDiskEncryption,
@@ -206,6 +208,22 @@ it('asks the shell to eject a disk and to read and change the marks', async () =
   await expect(ejected).resolves.toEqual({ success: false, error: 'busy', data: undefined });
   await expect(locks).resolves.toEqual({ success: true, data: [], error: undefined });
   await expect(locked).resolves.toEqual({ success: true, data: ['ab12-cd34'], error: undefined });
+});
+
+it('asks the shell to mount a volume and to open the NAS over HTTPS', async () => {
+  const mounted = mountNasDisk('sdc1');
+  openNasHttps();
+  const [mount, https] = parent.postMessage.mock.calls.map(([message]) => message);
+  expect(mount).toEqual({
+    nas: 1,
+    type: 'mount-disk',
+    requestId: expect.any(String),
+    device: 'sdc1',
+  });
+  expect(https).toEqual({ nas: 1, type: 'open-https' });
+
+  arrive({ nas: 1, type: 'mount-disk-result', requestId: mount.requestId, success: true });
+  await expect(mounted).resolves.toEqual({ success: true, data: undefined, error: undefined });
 });
 
 it('answers the disk requests by itself outside the launcher, or when it does not answer', async () => {

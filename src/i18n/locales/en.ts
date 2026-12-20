@@ -62,6 +62,13 @@ export const en: typeof it = {
   initializeFailed: 'Unable to initialize the disk',
   tabs: { info: 'Information', smart: 'S.M.A.R.T.', actions: 'Disk actions' },
   smartUnavailable: 'S.M.A.R.T. data is unavailable for this device.',
+  smartReadFailed:
+    'The reading failed. The disk may not support S.M.A.R.T. or be connected through an adapter that does not pass it on.',
+  smartVirtual:
+    'The disk {model} is a virtual disk. S.M.A.R.T. exists only on physical disks and the virtual machine does not pass it on, so there is no data to show here.',
+  smartNoData:
+    'The disk answered but reports no S.M.A.R.T. data. This happens with some USB adapters, with RAID controllers that do not pass it on and with virtual disks.',
+  smartTechnical: 'Technical details',
   smartUnavailableTitle: 'S.M.A.R.T. data unavailable',
   smartLoading: 'Reading S.M.A.R.T. data',
   smartHealth: 'Overall health',
@@ -83,6 +90,14 @@ export const en: typeof it = {
   renameSucceeded: 'Disk renamed',
   renameSucceededMessage: 'The new volume name has been applied.',
   actionsUnavailable: 'No actions are available for this device.',
+  mountTitle: 'Mount volume',
+  mountDescription:
+    'The volume is not mounted, so its files are not available in the Files app. Mounting makes it reachable again.',
+  mountAction: 'Mount',
+  mounting: 'Mounting',
+  mounted: 'Volume mounted',
+  mountedMessage: 'The files of the volume are available in the Files app.',
+  mountFailed: 'The volume was not mounted.',
   eject: 'Eject',
   ejecting: 'Ejecting',
   ejectLocked: 'Disk marked as not removable',
@@ -111,8 +126,10 @@ export const en: typeof it = {
   keyOn: 'On',
   keyOff: 'Off',
   noSpareKey:
-    'The volume opens only with the automatic unlock of this NAS. Set a password or create a recovery key.',
-  encryptionNeedsHttps: 'Open the NAS over HTTPS to type a password.',
+    'The volume opens only with the automatic unlock of this NAS. A password or a recovery key also open it elsewhere.',
+  encryptionNeedsHttps:
+    'Passwords and keys of encrypted volumes are typed only over an HTTPS connection, since over HTTP they would cross the network in clear text.',
+  openHttps: 'Open over HTTPS',
   unlockPassword: 'Password or recovery key',
   lockedVolumeNote:
     'The disk holds a locked encrypted volume. Erasing it needs its password or recovery key.',
@@ -125,14 +142,14 @@ export const en: typeof it = {
   lock: 'Lock',
   lockTitle: 'Lock the volume',
   locked: 'Volume locked',
-  lockedMessage: 'The volume stays locked until you unlock it.',
+  lockedMessage: 'The volume stays locked until the next unlock.',
   lockDescription:
-    'Locking the volume takes it out of Files and the backups until you unlock it, also after a restart.',
+    'Locking takes the volume out of Files and the backups until the next unlock, also after a restart.',
   currentKey: 'Current password or recovery key',
   currentPassword: 'Current password',
   changePassword: 'Change password',
   changePasswordDescription:
-    'The current password is needed. If you forgot it, the recovery key works in its place.',
+    'The current password is needed. The recovery key also works in its place.',
   definePassword: 'Set password',
   definePasswordDescription:
     'The password opens the volume even without the automatic unlock, for example after a lock or on another Linux computer.',
@@ -141,11 +158,11 @@ export const en: typeof it = {
   automaticUnlockOn:
     'The NAS unlocks the volume by itself at every start, with a key kept encrypted on the system disk and bound to this machine.',
   automaticUnlockOff:
-    'After every start the volume stays locked until you unlock it with the password or the recovery key.',
+    'After every start the volume stays locked until it is unlocked with the password or the recovery key.',
   automaticOn: 'Turn the automatic unlock on',
   automaticOff: 'Turn the automatic unlock off',
   automaticNeedsKey:
-    'To turn it off, first set a password or create a recovery key, or the volume would no longer open.',
+    'It turns off only once a password or a recovery key exists, or the volume would no longer open.',
   automaticOnSaved: 'Automatic unlock on',
   automaticOnMessage: 'The volume will unlock by itself at every start of the NAS.',
   automaticOffSaved: 'Automatic unlock off',
@@ -158,7 +175,7 @@ export const en: typeof it = {
   passwordSaved: 'Password saved',
   recoveryKey: 'Recovery key',
   recoveryDescription:
-    'Opens the volume if you forget the password. It is not a backup of the files.',
+    'Opens the volume when the password is not available. It is not a backup of the files.',
   makeRecovery: 'Create recovery key',
   replaceRecovery: 'Replace recovery key',
   recoveryShownOnce: 'Keep it outside the NAS, it will not be shown again.',
@@ -175,12 +192,12 @@ export const en: typeof it = {
   formatWarning: 'This permanently deletes every volume and file on the disk.',
   encryptVolume: 'Encrypt the volume',
   encryptDescription:
-    'Choose the password of the volume. Without the password, the recovery key or the automatic unlock the files cannot be read.',
+    'The volume is protected by this password. Without the password, the recovery key or the automatic unlock the files cannot be read.',
   encryptRecoveryHint:
-    'After the format, create a recovery key from the actions of the disk and keep it outside the NAS.',
+    'After the format a recovery key is advised, created from the actions of the disk and kept outside the NAS.',
   encryptDisk: 'Encrypt disk',
   encryptDiskDescription:
-    'The disk is not encrypted. To encrypt it the NAS formats it as a LUKS2 volume with the password you choose, and you can add the automatic unlock at startup.',
+    'The disk is not encrypted. To encrypt it the NAS formats it as a LUKS2 volume protected by a password, with the automatic unlock at startup as an option.',
   encryptedType: 'Encrypted',
   lockedStatus: 'Locked',
   smbUnavailable: 'Network disks are not active on this NAS.',

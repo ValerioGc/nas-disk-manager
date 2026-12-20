@@ -4,13 +4,15 @@ import { computed } from 'vue';
 import { NasIcon } from '@valeriogc/nas-base-app';
 import { useDiskManager } from '@/composables/diskManagerContext';
 import type { Disk } from '@/types';
-import { KIND_ICONS, mountStatus } from '@/utils/disks';
+import { encrypted, KIND_ICONS, mountStatus } from '@/utils/disks';
+import lockIcon from '@/assets/icons/lock.svg?url';
 import { formatDiskSize } from '@/utils/formatDiskSize';
 
 const TRANSPORTS: Record<string, string> = { nvme: 'NVMe', sata: 'SATA', usb: 'USB' };
 
 const props = defineProps<{ disk: Disk }>();
-const { t, locale } = useDiskManager();
+const { t, locale, disks } = useDiskManager();
+const locked = computed(() => encrypted(props.disk, disks.value));
 
 const transport = computed(() => {
   const name = props.disk.transport;
@@ -30,18 +32,20 @@ const transport = computed(() => {
       <ul class="info_badges">
         <li :class="['status', { off: !disk.mount }]">{{ mountStatus(disk, t) }}</li>
         <li class="info_badge">{{ disk.read_only ? t.readOnlyLabel : t.readWrite }}</li>
-        <li v-if="disk.encryption" class="info_badge">{{ t.encryptedType }}</li>
+        <li v-if="locked" class="info_badge info_badge_encrypted" data-testid="info_encrypted">
+          <NasIcon :svg="lockIcon" />{{ t.encryptedType }}
+        </li>
         <li v-if="disk.system_disk" class="info_badge">{{ t.systemDisk }}</li>
       </ul>
     </div>
     <dl class="info_grid">
       <div>
         <dt>{{ t.device }}</dt>
-        <dd class="info_path">{{ disk.device || disk.source || '-' }}</dd>
+        <dd class="info_path nas_selectable">{{ disk.device || disk.source || '-' }}</dd>
       </div>
       <div>
         <dt>{{ t.mount }}</dt>
-        <dd class="info_path">{{ disk.mount || t.unmounted }}</dd>
+        <dd class="info_path nas_selectable">{{ disk.mount || t.unmounted }}</dd>
       </div>
       <div>
         <dt>{{ t.filesystem }}</dt>
@@ -53,11 +57,11 @@ const transport = computed(() => {
       </div>
       <div>
         <dt>{{ t.model }}</dt>
-        <dd>{{ disk.model || '-' }}</dd>
+        <dd class="nas_selectable">{{ disk.model || '-' }}</dd>
       </div>
       <div v-if="disk.uuid">
         <dt>{{ t.uuid }}</dt>
-        <dd class="info_path">{{ disk.uuid }}</dd>
+        <dd class="info_path nas_selectable">{{ disk.uuid }}</dd>
       </div>
     </dl>
   </div>
@@ -144,6 +148,16 @@ dl {
     border: 1px solid var(--table-border);
     border-radius: 8px;
   }
+}
+
+.info_badge_encrypted {
+  --app-icon-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 
 .info_path {

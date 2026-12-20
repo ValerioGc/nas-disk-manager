@@ -171,12 +171,79 @@ describe('disk details operations', () => {
     await flushPromises();
     const alert = wrapper.get('[role="alert"]');
     expect(alert.get('h3').text()).toBe(messages.en.smartUnavailableTitle);
-    expect(alert.get('p').text()).toBe(message);
+    expect(alert.get('p').text()).toBe(messages.en.smartReadFailed);
+    expect(alert.get('summary').text()).toBe(messages.en.smartTechnical);
+    expect(alert.get('pre').text()).toBe(message);
     await tab(1);
     await flushPromises();
     expect(read).toHaveBeenCalledTimes(2);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.findAll('.smart_panel dd')).toHaveLength(0);
+    expect(wrapper.get('[data-testid="smart_unavailable"]').get('p').text()).toBe(
+      messages.en.smartNoData,
+    );
+  });
+
+  it('explains that a virtual disk has no SMART data, whether the reading fails or comes back empty', async () => {
+    vi.spyOn(shell, 'readNasDiskSmart')
+      .mockResolvedValueOnce({ success: false, error: 'smartctl: open device failed' })
+      .mockResolvedValueOnce({ success: true, data: { model_name: 'QEMU HARDDISK' } });
+    await openDetails({ model: 'VBOX HARDDISK' });
+    await tab(1);
+    await flushPromises();
+
+    const notice = wrapper.get('[data-testid="smart_unavailable"]');
+    expect(notice.attributes('role')).toBe('status');
+    expect(notice.get('p').text()).toBe(
+      messages.en.smartVirtual.replace('{model}', 'VBOX HARDDISK'),
+    );
+    expect(notice.get('pre').text()).toBe('smartctl: open device failed');
+
+    await tab(0);
+    await tab(1);
+    await flushPromises();
+    expect(wrapper.get('[data-testid="smart_unavailable"]').get('p').text()).toBe(
+      messages.en.smartVirtual.replace('{model}', 'QEMU HARDDISK'),
+    );
+  });
+
+  it('mounts an unmounted data volume, and shows why when it stays unmounted', async () => {
+    const mount = vi
+      .spyOn(shell, 'mountNasDisk')
+      .mockResolvedValueOnce({ success: false, error: 'mount: wrong fs type' })
+      .mockResolvedValueOnce({ success: true });
+    await openDetails({ uuid: 'data-1' });
+    await tab(2);
+
+    const section = wrapper.get('[data-testid="mount_section"]');
+    expect(section.text()).toContain(messages.en.mountDescription);
+    await section.get('[data-testid="mount_volume"]').trigger('click');
+    await flushPromises();
+    expect(mount).toHaveBeenCalledWith('sdb1');
+    expect(wrapper.get('[data-testid="mount_error"]').text()).toBe(
+      `${messages.en.mountFailed}mount: wrong fs type`,
+    );
+    expect(readDisks).toHaveBeenCalledTimes(1);
+
+    readDisks.mockResolvedValue({
+      success: true,
+      data: [{ ...disk, uuid: 'data-1', mount: '/srv/nas-volumes/v-data-1' }],
+    });
+    await wrapper.get('[data-testid="mount_volume"]').trigger('click');
+    await flushPromises();
+    expect(readDisks).toHaveBeenCalledTimes(2);
+    expect(shell.notifyNasShell).toHaveBeenCalledWith(
+      messages.en.mounted,
+      messages.en.mountedMessage,
+      'success',
+    );
+    expect(wrapper.find('[data-testid="mount_section"]').exists()).toBe(false);
+  });
+
+  it('offers no mount for a volume the NAS does not mount on its own', async () => {
+    await openDetails({ uuid: 'data-1', filesystem: 'zfs_member' });
+    await tab(2);
+    expect(wrapper.find('[data-testid="mount_section"]').exists()).toBe(false);
   });
 
   it('validates a rename, blocks closing during submission, then refreshes and notifies', async () => {

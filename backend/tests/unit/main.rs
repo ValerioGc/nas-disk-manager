@@ -49,12 +49,22 @@ async fn serves_health_and_static_files_and_blocks_api_fallback() {
     let state = State(AppState {
         ui_dir: dir.0.clone(),
     });
-    let response = static_file(state.clone(), Uri::from_static("/")).await;
+    let response = static_file(
+        state.clone(),
+        Uri::from_static("/"),
+        axum::http::HeaderMap::new(),
+    )
+    .await;
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()[header::CACHE_CONTROL], "no-cache");
     fs::create_dir_all(dir.0.join("assets")).unwrap();
     fs::write(dir.0.join("assets/index-abc.js"), "script").unwrap();
-    let asset = static_file(state.clone(), Uri::from_static("/assets/index-abc.js")).await;
+    let asset = static_file(
+        state.clone(),
+        Uri::from_static("/assets/index-abc.js"),
+        axum::http::HeaderMap::new(),
+    )
+    .await;
     assert_eq!(
         asset.headers()[header::CACHE_CONTROL],
         "public, max-age=31536000, immutable"
@@ -68,11 +78,26 @@ async fn serves_health_and_static_files_and_blocks_api_fallback() {
         "nas-disk-manager"
     );
 
-    let api = static_file(state.clone(), Uri::from_static("/api/network-disks")).await;
+    let api = static_file(
+        state.clone(),
+        Uri::from_static("/api/network-disks"),
+        axum::http::HeaderMap::new(),
+    )
+    .await;
     assert_eq!(api.status(), StatusCode::NOT_FOUND);
-    let traversal = static_file(state.clone(), Uri::from_static("/../secret")).await;
+    let traversal = static_file(
+        state.clone(),
+        Uri::from_static("/../secret"),
+        axum::http::HeaderMap::new(),
+    )
+    .await;
     assert_eq!(traversal.status(), StatusCode::BAD_REQUEST);
-    let missing = static_file(state, Uri::from_static("/missing.bin")).await;
+    let missing = static_file(
+        state,
+        Uri::from_static("/missing.bin"),
+        axum::http::HeaderMap::new(),
+    )
+    .await;
     assert_eq!(missing.status(), StatusCode::NOT_FOUND);
 }
 
@@ -96,7 +121,7 @@ async fn static_file_uses_content_types_for_supported_extensions() {
     for (name, expected) in cases {
         fs::write(dir.0.join(name), "asset").unwrap();
         let uri: Uri = format!("/{name}").parse().unwrap();
-        let response = static_file(state.clone(), uri).await;
+        let response = static_file(state.clone(), uri, axum::http::HeaderMap::new()).await;
         assert_eq!(response.status(), StatusCode::OK, "{name}");
         assert_eq!(response.headers()[header::CONTENT_TYPE], expected, "{name}");
     }

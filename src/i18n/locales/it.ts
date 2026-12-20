@@ -59,6 +59,13 @@ export const it = {
   initializeFailed: 'Impossibile inizializzare il disco',
   tabs: { info: 'Informazioni', smart: 'S.M.A.R.T.', actions: 'Azioni disco' },
   smartUnavailable: 'I dati S.M.A.R.T. non sono disponibili per questo dispositivo.',
+  smartReadFailed:
+    'La lettura non è riuscita. Il disco potrebbe non supportare il S.M.A.R.T. o essere collegato con un adattatore che non lo inoltra.',
+  smartVirtual:
+    'Il disco {model} è un disco virtuale. Il S.M.A.R.T. esiste solo sui dischi fisici e la macchina virtuale non lo trasmette, quindi qui non ci sono dati da mostrare.',
+  smartNoData:
+    'Il disco ha risposto ma non riporta dati S.M.A.R.T. Succede con alcuni adattatori USB, con i controller RAID che non li inoltrano e con i dischi virtuali.',
+  smartTechnical: 'Dettagli tecnici',
   smartUnavailableTitle: 'Dati S.M.A.R.T. non disponibili',
   smartLoading: 'Lettura dei dati S.M.A.R.T. in corso',
   smartHealth: 'Stato generale',
@@ -80,6 +87,14 @@ export const it = {
   renameSucceeded: 'Disco rinominato',
   renameSucceededMessage: 'Il nuovo nome del volume è stato applicato.',
   actionsUnavailable: 'Non sono disponibili azioni per questo dispositivo.',
+  mountTitle: 'Monta volume',
+  mountDescription:
+    'Il volume non è montato, quindi i suoi file non sono disponibili nell’app File. Il montaggio lo rende di nuovo accessibile.',
+  mountAction: 'Monta',
+  mounting: 'Montaggio in corso',
+  mounted: 'Volume montato',
+  mountedMessage: 'I file del volume sono disponibili nell’app File.',
+  mountFailed: 'Il volume non è stato montato.',
   eject: 'Espelli',
   ejecting: 'Espulsione in corso',
   ejectLocked: 'Disco contrassegnato come non removibile',
@@ -108,8 +123,10 @@ export const it = {
   keyOn: 'Attivo',
   keyOff: 'Disattivo',
   noSpareKey:
-    'Il volume si apre solo con lo sblocco automatico di questo NAS. Imposta una password o crea una chiave di recupero.',
-  encryptionNeedsHttps: 'Per inserire una password apri il NAS in HTTPS.',
+    'Il volume si apre solo con lo sblocco automatico di questo NAS. Una password o una chiave di recupero permettono di aprirlo anche altrove.',
+  encryptionNeedsHttps:
+    'Password e chiavi dei volumi cifrati si inseriscono solo con una connessione HTTPS, perché in HTTP attraverserebbero la rete in chiaro.',
+  openHttps: 'Apri in HTTPS',
   unlockPassword: 'Password o chiave di recupero',
   lockedVolumeNote:
     'Il disco contiene un volume cifrato bloccato. Per cancellarlo serve la sua password o la chiave di recupero.',
@@ -122,14 +139,14 @@ export const it = {
   lock: 'Blocca',
   lockTitle: 'Blocca il volume',
   locked: 'Volume bloccato',
-  lockedMessage: 'Il volume resta bloccato finché non lo sblocchi.',
+  lockedMessage: 'Il volume resta bloccato fino al prossimo sblocco.',
   lockDescription:
-    'Bloccare il volume lo toglie dall’app File e dai backup finché non lo sblocchi, anche dopo un riavvio.',
+    'Il blocco toglie il volume dall’app File e dai backup fino al prossimo sblocco, anche dopo un riavvio.',
   currentKey: 'Password attuale o chiave di recupero',
   currentPassword: 'Password attuale',
   changePassword: 'Cambia password',
   changePasswordDescription:
-    'Serve la password attuale. Se l’hai dimenticata puoi usare al suo posto la chiave di recupero.',
+    'Serve la password attuale. Al suo posto vale anche la chiave di recupero.',
   definePassword: 'Imposta password',
   definePasswordDescription:
     'La password apre il volume anche senza lo sblocco automatico, per esempio dopo un blocco o su un altro computer Linux.',
@@ -138,11 +155,11 @@ export const it = {
   automaticUnlockOn:
     'Il NAS sblocca il volume da solo a ogni avvio, con una chiave conservata cifrata sul disco di sistema e legata a questa macchina.',
   automaticUnlockOff:
-    'Dopo ogni avvio il volume resta bloccato finché non lo sblocchi con la password o con la chiave di recupero.',
+    'Dopo ogni avvio il volume resta bloccato fino allo sblocco con la password o con la chiave di recupero.',
   automaticOn: 'Attiva lo sblocco automatico',
   automaticOff: 'Disattiva lo sblocco automatico',
   automaticNeedsKey:
-    'Per disattivarlo imposta prima una password o crea una chiave di recupero, altrimenti il volume non si aprirebbe più.',
+    'Si disattiva solo dopo aver impostato una password o creato una chiave di recupero, altrimenti il volume non si aprirebbe più.',
   automaticOnSaved: 'Sblocco automatico attivo',
   automaticOnMessage: 'Il volume si sbloccherà da solo a ogni avvio del NAS.',
   automaticOffSaved: 'Sblocco automatico disattivato',
@@ -154,7 +171,8 @@ export const it = {
   repeatPassword: 'Ripeti la password',
   passwordSaved: 'Password salvata',
   recoveryKey: 'Chiave di recupero',
-  recoveryDescription: 'Apre il volume se dimentichi la password. Non è un backup dei file.',
+  recoveryDescription:
+    'Apre il volume quando la password non è disponibile. Non è un backup dei file.',
   makeRecovery: 'Crea chiave di recupero',
   replaceRecovery: 'Sostituisci chiave di recupero',
   recoveryShownOnce: 'Conservala fuori dal NAS, non verrà mostrata di nuovo.',
@@ -171,12 +189,12 @@ export const it = {
   formatWarning: 'L’operazione elimina definitivamente tutti i volumi e i file del disco.',
   encryptVolume: 'Cifra il volume',
   encryptDescription:
-    'Scegli la password del volume. Senza la password, la chiave di recupero o lo sblocco automatico i file non sono leggibili.',
+    'Il volume viene protetto da questa password. Senza la password, la chiave di recupero o lo sblocco automatico i file non sono leggibili.',
   encryptRecoveryHint:
-    'Dopo la formattazione crea una chiave di recupero dalle azioni del disco e conservala fuori dal NAS.',
+    'Dopo la formattazione è consigliata una chiave di recupero, creata dalle azioni del disco e conservata fuori dal NAS.',
   encryptDisk: 'Cifra disco',
   encryptDiskDescription:
-    'Il disco non è cifrato. Per cifrarlo il NAS lo formatta come volume LUKS2 con la password che scegli, e puoi aggiungere lo sblocco automatico all’avvio.',
+    'Il disco non è cifrato. Per cifrarlo il NAS lo formatta come volume LUKS2 protetto da una password, con lo sblocco automatico all’avvio come opzione.',
   encryptedType: 'Cifrato',
   lockedStatus: 'Bloccato',
   smbUnavailable: 'I dischi di rete non sono attivi su questo NAS.',

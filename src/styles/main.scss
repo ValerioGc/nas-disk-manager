@@ -66,27 +66,78 @@
 }
 
 .action_section + .action_section {
-  margin-top: 24px;
-  padding-top: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
   border-top: 1px solid var(--table-border);
 }
 
-.action_section h3 {
-  margin: 0 0 8px;
+.action_section h3,
+.action_section h4 {
+  margin: 0 0 4px;
+  color: var(--heading-color);
+  font-size: 15px;
 }
 
 .action_section p {
+  margin: 0;
   color: $text_soft;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.action_section form > button[type='submit'],
-form.action_section > button[type='submit'] {
+/* The title and the description on the left, the button that acts on them on the right. */
+.action_row {
   display: flex;
-  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
 
-.action_section label,
-.confirmation_modal label {
+.action_text {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.action_row > button,
+.action_row > .action_buttons {
+  flex: none;
+}
+
+.action_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field_label {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--heading-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* A field with the button that saves it at its end. */
+.inline_field {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    flex: none;
+  }
+}
+
+.confirmation_modal label:not(.app_switch) {
   display: grid;
   gap: 7px;
   margin: 16px 0;
@@ -95,26 +146,64 @@ form.action_section > button[type='submit'] {
 input {
   border: 1px solid var(--table-border);
   border-radius: 8px;
-  padding: 10px 12px;
-  background: var(--app-bg);
+  padding: 9px 12px;
+  background: var(--nas-sunken);
   color: var(--heading-color);
+
+  &:disabled {
+    opacity: 0.6;
+  }
 }
 
 .danger_button,
-.secondary_button {
-  border: 1px solid currentColor;
+.secondary_button,
+.primary_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 10px 16px;
-  background: transparent;
   font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
 }
 
 .danger_button {
-  color: $danger;
+  border-color: var(--tone-error);
+  background: var(--tone-error);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+}
+
+.primary_button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
 }
 
 .secondary_button {
+  border-color: var(--nas-border);
+  background: var(--nas-sunken);
   color: var(--heading-color);
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--nas-hover);
+  }
 }
 
 button[aria-disabled='true'] {
@@ -124,22 +213,48 @@ button[aria-disabled='true'] {
 
 .action_section .app_switch {
   display: inline-flex;
-  margin: 16px 0 4px;
+  margin: 14px 0 4px;
 }
 
 .action_section .hint {
-  margin: 0 0 16px;
+  margin: 8px 0 0;
   font-size: 12px;
 }
 
 .warning,
 .operation_error {
-  color: $danger !important;
+  color: $danger_text !important;
 }
 
-.action_section label.check,
-.confirmation_modal label.check {
+.operation_error {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone-error) 35%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone-error) 10%, transparent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* What only HTTPS allows, and the way there. */
+.https_notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone-warning) 45%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone-warning) 10%, transparent);
+
+  p {
+    flex: 1 1 260px;
+    margin: 0;
+    color: var(--heading-color) !important;
+    font-size: 13px;
+  }
 }

@@ -9,7 +9,8 @@ on top. An encrypted volume can be locked and unlocked, also with the automatic 
 password set or changed, its automatic unlock turned on or off, and it can get a recovery key and a
 header backup. A change of keys asks for the password or the recovery key whenever the volume has
 one, and the automatic unlock goes only while another key opens the volume. Passwords are typed
-only over HTTPS. The keys of a volume are shown from the container and from the open volume inside
+only over HTTPS. Over plain HTTP the password fields are replaced by a notice whose button asks the
+launcher to load the NAS again over HTTPS (`open-https`). The keys of a volume are shown from the container and from the open volume inside
 it. The wizard prepares disks without encryption, so encryption is always set up here. A disk with a locked volume is formatted only with the password or the recovery key of that
 volume (`current`), unless the volume has only the automatic key of this NAS. Encryption does not need an encrypted system: when the launcher says the system disk is
 not encrypted or has no TPM 2.0 (`disk-security`), the automatic unlock carries a note that whoever
@@ -17,7 +18,10 @@ takes the system disk away with the volume can open it. The network section conn
 of other computers of the local network (SMB) as disks, which Files and Backup use; the cloud section holds the introduction to cloud disks,
 not there yet. The manifest asks for `cifs-utils`, which needs a launcher that installs it. Whole, empty data disks can be initialized as GPT/ext4 after an
 explicit confirmation; the privileged operation stays in the launcher, not in the process of the
-app. Every repository stands on its own and produces an archive the launcher can install.
+app. A data volume left unmounted can be mounted from its actions (`mount-disk`), and the launcher runs
+its volume discovery again and returns the reason when the volume stays unmounted. Encrypted
+volumes carry a lock in the list and in their details. The S.M.A.R.T. tab explains why no data is
+shown, a virtual disk included, and keeps the answer of the launcher under its technical details. Every repository stands on its own and produces an archive the launcher can install.
 
 ## Local start
 

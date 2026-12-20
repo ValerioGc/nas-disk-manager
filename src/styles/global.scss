@@ -2,7 +2,8 @@
 
 $text_soft: #718396;
 $text_faint: #8194a4;
-$danger: #b42318;
+/* The error tone moved toward the text colour, so it reads well on both themes. */
+$danger_text: color-mix(in srgb, var(--tone-error) 70%, var(--heading-color));
 
 @mixin status_badge {
   padding: 5px 8px;

@@ -3,11 +3,12 @@
 import { computed, ref } from 'vue';
 import type { Disk } from '@/types';
 import { useDiskManager } from '@/composables/diskManagerContext';
-import { countDisks, mountStatus } from '@/utils/disks';
+import { countDisks, encrypted, mountStatus } from '@/utils/disks';
 import { formatDiskSize } from '@/utils/formatDiskSize';
 import { NasIcon, NasLoading, vNasModal as vModal } from '@valeriogc/nas-base-app';
 import detailsIcon from '@/assets/icons/details.svg?url';
 import ejectIcon from '@/assets/icons/eject.svg?url';
+import lockIcon from '@/assets/icons/lock.svg?url';
 
 const { t, locale, kind, disks, selected, loading, error, ejecting, diskError, isLocked, eject } =
   useDiskManager();
@@ -64,8 +65,18 @@ async function confirmEject() {
         <tbody>
           <tr v-for="disk in disks" :key="disk.id" :class="{ chosen: selected === disk.id }">
             <td>
-              <span class="disk_name">{{ disk.name }}</span>
-              <small>{{ disk.device || disk.source || disk.id }}</small>
+              <span class="disk_name nas_selectable">
+                <NasIcon
+                  v-if="encrypted(disk, disks)"
+                  class="disk_encrypted"
+                  :svg="lockIcon"
+                  :title="t.encryptedType"
+                  :data-testid="`encrypted_${disk.id}`"
+                />
+                {{ disk.name }}
+                <span v-if="encrypted(disk, disks)" class="sr_only">{{ t.encryptedType }}</span>
+              </span>
+              <small class="nas_selectable">{{ disk.device || disk.source || disk.id }}</small>
             </td>
             <td>{{ disk.encryption ? t.encryptedType : disk.filesystem || disk.disk_type }}</td>
             <td>{{ formatDiskSize(disk.size_bytes, locale) }}</td>
@@ -188,8 +199,15 @@ tr.chosen {
 }
 
 .disk_name {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 650;
+}
+
+.disk_encrypted {
+  --app-icon-size: 15px;
+  color: var(--accent);
 }
 
 td small {
