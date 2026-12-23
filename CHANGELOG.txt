@@ -2,6 +2,12 @@
 
 All notable changes to nas-disk-manager are documented in this file.
 
+## [0.9.4]
+
+### Changed
+
+- Update dependencies.
+
 ## [0.9.3]
 
 ### Added
