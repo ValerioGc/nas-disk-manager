@@ -313,9 +313,7 @@ test('SMART failures have a titled alert and USB removal uses the common switch'
   expect(await error.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
     'rgba(0, 0, 0, 0)',
   );
-  await expect(
-    error.getByText(/Il disco potrebbe non supportare il S\.M\.A\.R\.T\./),
-  ).toBeVisible();
+  await expect(error.getByText(/Il disco potrebbe non supportare S\.M\.A\.R\.T\./)).toBeVisible();
   await error.getByText('Dettagli tecnici').click();
   await expect(error.getByText(/Job for nas-os-storage-smart/)).toBeVisible();
   await details.getByRole('tab', { name: 'Azioni disco' }).click();

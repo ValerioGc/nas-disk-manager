@@ -8,10 +8,9 @@ export const it = {
     cloud: 'Dischi cloud',
   },
   descriptions: {
-    local: 'Manager dischi locali e delle partizioni dati, con capacità e stato dei volumi.',
-    external:
-      'Inventario delle unità rimovibili collegate al NAS, con capacità, stato e opzioni di espulsione.',
-    network: 'Cartelle condivise di altri computer o NAS della rete locale, collegate come dischi.',
+    local: 'Dischi locali e partizioni dati, con capacità e stato dei volumi.',
+    external: 'Unità rimovibili collegate al NAS, con capacità, stato ed espulsione.',
+    network: 'Cartelle condivise da altri computer o NAS della rete locale, collegate come dischi.',
     cloud: 'Spazi di archiviazione cloud collegati come dischi, per i backup cloud.',
   },
   refresh: 'Aggiorna',
@@ -47,7 +46,7 @@ export const it = {
   initialize: 'Inizializza disco',
   initializeTitle: 'Inizializza disco dati',
   initializeWarning:
-    'L’operazione elimina definitivamente tutto il contenuto del disco e lo prepara come nuovo disco dati.',
+    'L’operazione elimina definitivamente il contenuto del disco e lo prepara come disco dati.',
   initializeDevice: 'Disco selezionato',
   volumeLabel: 'Nome del volume',
   confirmDevice: 'Nome del dispositivo per la conferma',
@@ -60,11 +59,11 @@ export const it = {
   tabs: { info: 'Informazioni', smart: 'S.M.A.R.T.', actions: 'Azioni disco' },
   smartUnavailable: 'I dati S.M.A.R.T. non sono disponibili per questo dispositivo.',
   smartReadFailed:
-    'La lettura non è riuscita. Il disco potrebbe non supportare il S.M.A.R.T. o essere collegato con un adattatore che non lo inoltra.',
+    'Lettura non riuscita. Il disco potrebbe non supportare S.M.A.R.T. o usare un adattatore non compatibile.',
   smartVirtual:
-    'Il disco {model} è un disco virtuale. Il S.M.A.R.T. esiste solo sui dischi fisici e la macchina virtuale non lo trasmette, quindi qui non ci sono dati da mostrare.',
+    '{model} è un disco virtuale. I dati S.M.A.R.T. sono disponibili solo per i dischi fisici.',
   smartNoData:
-    'Il disco ha risposto ma non riporta dati S.M.A.R.T. Succede con alcuni adattatori USB, con i controller RAID che non li inoltrano e con i dischi virtuali.',
+    'Il disco non riporta dati S.M.A.R.T. Può accadere con alcuni adattatori USB, controller RAID e dischi virtuali.',
   smartTechnical: 'Dettagli tecnici',
   smartUnavailableTitle: 'Dati S.M.A.R.T. non disponibili',
   smartLoading: 'Lettura dei dati S.M.A.R.T. in corso',
@@ -76,7 +75,7 @@ export const it = {
   smartPowerCycles: 'Cicli di accensione',
   smartStandbyTitle: 'Disco in standby',
   smartStandby:
-    'Il disco è fermo e non è stato svegliato per leggere i dati S.M.A.R.T. Si possono leggere quando torna in uso.',
+    'Disco in standby, non riattivato per la lettura. I dati S.M.A.R.T. sono disponibili quando torna in uso.',
   smartReadAgain: 'Leggi di nuovo',
   smartRaw: 'Dati completi',
   rename: 'Rinomina disco',
@@ -88,8 +87,7 @@ export const it = {
   renameSucceededMessage: 'Il nuovo nome del volume è stato applicato.',
   actionsUnavailable: 'Non sono disponibili azioni per questo dispositivo.',
   mountTitle: 'Monta volume',
-  mountDescription:
-    'Il volume non è montato, quindi i suoi file non sono disponibili nell’app File. Il montaggio lo rende di nuovo accessibile.',
+  mountDescription: 'Volume non montato, i suoi file non sono disponibili nell’app File.',
   mountAction: 'Monta',
   mounting: 'Montaggio in corso',
   mounted: 'Volume montato',
@@ -105,7 +103,7 @@ export const it = {
   removalDescription: 'L’espulsione smonta i volumi e prepara il disco alla disconnessione sicura.',
   nonRemovable: 'Non removibile',
   nonRemovableDescription:
-    'Un disco contrassegnato non può essere espulso. L’impostazione resta valida quando il disco viene ricollegato.',
+    'Un disco non removibile non può essere espulso. L’impostazione resta valida anche dopo un nuovo collegamento.',
   nonRemovableUnavailable: 'Opzione disponibile solo per volumi con un file system.',
   lockFailed: 'Impossibile salvare l’impostazione del disco',
   cloudIntro: 'Cartelle su servizi cloud che ricevono i backup cloud dell’app Backup.',
@@ -123,8 +121,7 @@ export const it = {
     'ID client e client secret mostrati al termine si inseriscono qui.',
   ],
   cloudConsole: 'Apri la console Google Cloud',
-  cloudSecretsNeedHttps:
-    'I dati di accesso si inseriscono solo con una connessione HTTPS, perché in HTTP attraverserebbero la rete in chiaro.',
+  cloudSecretsNeedHttps: 'L’inserimento dei dati di accesso richiede una connessione HTTPS.',
   cloudName: 'Nome del disco e della cartella su Google Drive',
   cloudClientId: 'ID client',
   cloudClientSecret: 'Client secret',
@@ -133,7 +130,7 @@ export const it = {
   cloudNewClient: 'Usa altri dati di accesso',
   cloudCodeTitle: 'Autorizzazione di {name}',
   cloudCodeText:
-    'Il codice si inserisce nella pagina di Google, con l’account che ospiterà i backup. Il NAS accede solo ai file che crea.',
+    'Il codice va inserito nella pagina di Google con l’account destinato ai backup. Il NAS accede solo ai file che crea.',
   cloudOpenPage: 'Apri la pagina di Google',
   cloudWaiting: 'In attesa dell’autorizzazione',
   cloudConnectedStatus: 'Collegato',
@@ -160,15 +157,16 @@ export const it = {
     cloud_api_disabled: 'Google Drive API non è attiva nel progetto Google Cloud.',
     cloud_denied: 'L’autorizzazione è stata rifiutata nella pagina di Google.',
     cloud_expired: 'Il codice è scaduto prima dell’autorizzazione.',
-    cloud_unauthorized: 'Google Drive non consente più l’accesso. Il disco va ricollegato.',
+    cloud_unauthorized:
+      'Autorizzazione di Google Drive scaduta o revocata. Il disco va ricollegato.',
     cloud_offline: 'Google Drive non è raggiungibile.',
-    cloud_limit: 'Google Drive ha raggiunto il limite di richieste. Si può riprovare più tardi.',
+    cloud_limit: 'Limite di richieste di Google Drive raggiunto. È possibile riprovare più tardi.',
     cloud_vault: 'I dati di accesso non sono stati salvati sul NAS.',
     cloud_unknown_disk: 'Il disco cloud non esiste più.',
   },
   encryption: 'Cifratura',
-  encryptionLocked: 'Il volume è cifrato e bloccato, i suoi file non sono accessibili.',
-  encryptionOpen: 'Il volume è cifrato e sbloccato.',
+  encryptionLocked: 'Volume cifrato e bloccato, i suoi file non sono accessibili.',
+  encryptionOpen: 'Volume cifrato e sbloccato.',
   encryptionKeys: 'Chiavi del volume',
   keyPassword: 'Password',
   keyAutomatic: 'Sblocco automatico',
@@ -178,17 +176,17 @@ export const it = {
   keyOn: 'Attivo',
   keyOff: 'Disattivo',
   noSpareKey:
-    'Il volume si apre solo con lo sblocco automatico di questo NAS. Una password o una chiave di recupero permettono di aprirlo anche altrove.',
+    'Il volume si apre solo con lo sblocco automatico di questo NAS. Per aprirlo altrove è necessaria una password o una chiave di recupero.',
   encryptionNeedsHttps:
-    'Password e chiavi dei volumi cifrati si inseriscono solo con una connessione HTTPS, perché in HTTP attraverserebbero la rete in chiaro.',
+    'L’inserimento di password e chiavi dei volumi cifrati richiede una connessione HTTPS.',
   openHttps: 'Apri in HTTPS',
   unlockPassword: 'Password o chiave di recupero',
   lockedVolumeNote:
-    'Il disco contiene un volume cifrato bloccato. Per cancellarlo serve la sua password o la chiave di recupero.',
+    'Il disco contiene un volume cifrato bloccato. La cancellazione richiede la password o la chiave di recupero.',
   unlock: 'Sblocca',
   unlockAutomatic: 'Sblocca con la chiave del NAS',
   unlockAutomaticDescription:
-    'Il volume ha lo sblocco automatico, quindi il NAS può riaprirlo anche senza password.',
+    'Il volume può essere sbloccato con la chiave del NAS, senza password.',
   unlocked: 'Volume sbloccato',
   unlockedMessage: 'I file sono di nuovo disponibili nell’app File.',
   lock: 'Blocca',
@@ -196,31 +194,31 @@ export const it = {
   locked: 'Volume bloccato',
   lockedMessage: 'Il volume resta bloccato fino al prossimo sblocco.',
   lockDescription:
-    'Il blocco toglie il volume dall’app File e dai backup fino al prossimo sblocco, anche dopo un riavvio.',
+    'Un volume bloccato non è disponibile nell’app File e nei backup fino allo sblocco successivo, anche dopo un riavvio.',
   currentKey: 'Password attuale o chiave di recupero',
   currentPassword: 'Password attuale',
   changePassword: 'Cambia password',
-  changePasswordDescription:
-    'Serve la password attuale. Al suo posto vale anche la chiave di recupero.',
+  changePasswordDescription: 'È richiesta la password attuale o la chiave di recupero.',
   definePassword: 'Imposta password',
   definePasswordDescription:
-    'La password apre il volume anche senza lo sblocco automatico, per esempio dopo un blocco o su un altro computer Linux.',
+    'La password apre il volume anche senza lo sblocco automatico, per esempio su un altro computer Linux.',
   passwordsDiffer: 'Le due password non coincidono.',
   automaticUnlock: 'Sblocco automatico all’avvio',
   automaticUnlockOn:
-    'Il NAS sblocca il volume da solo a ogni avvio, con una chiave conservata cifrata sul disco di sistema e legata a questa macchina.',
+    'Il volume si sblocca a ogni avvio con una chiave cifrata, conservata sul disco di sistema e legata a questo NAS.',
   automaticUnlockOff:
-    'Dopo ogni avvio il volume resta bloccato fino allo sblocco con la password o con la chiave di recupero.',
+    'Dopo ogni avvio il volume resta bloccato fino all’inserimento della password o della chiave di recupero.',
   automaticOn: 'Attiva lo sblocco automatico',
   automaticOff: 'Disattiva lo sblocco automatico',
   automaticNeedsKey:
-    'Si disattiva solo dopo aver impostato una password o creato una chiave di recupero, altrimenti il volume non si aprirebbe più.',
+    'La disattivazione richiede una password o una chiave di recupero, altrimenti il volume non sarebbe più apribile.',
   automaticOnSaved: 'Sblocco automatico attivo',
-  automaticOnMessage: 'Il volume si sbloccherà da solo a ogni avvio del NAS.',
+  automaticOnMessage: 'Il volume verrà sbloccato automaticamente a ogni avvio del NAS.',
   automaticOffSaved: 'Sblocco automatico disattivato',
-  automaticOffMessage: 'Dopo il prossimo avvio servirà la password per sbloccare il volume.',
+  automaticOffMessage:
+    'Dal prossimo avvio lo sblocco richiede la password o la chiave di recupero.',
   automaticExposed:
-    'Il disco di sistema del NAS non è protetto, quindi chi lo porta via insieme a questo disco può aprirlo. Con la sola password il volume resta protetto, ma va sbloccato dopo ogni avvio.',
+    'Il disco di sistema non è protetto. In caso di furto insieme a questo disco, il volume può essere aperto. Con la sola password resta protetto, ma va sbloccato dopo ogni avvio.',
   newPassword: 'Nuova password',
   setPassword: 'Password',
   repeatPassword: 'Ripeti la password',
@@ -230,13 +228,13 @@ export const it = {
     'Apre il volume quando la password non è disponibile. Non è un backup dei file.',
   makeRecovery: 'Crea chiave di recupero',
   replaceRecovery: 'Sostituisci chiave di recupero',
-  recoveryShownOnce: 'Conservala fuori dal NAS, non verrà mostrata di nuovo.',
+  recoveryShownOnce: 'Da conservare fuori dal NAS, non verrà mostrata di nuovo.',
   saveRecovery: 'Scarica',
   recoveryFileIntro:
     'Chiave di recupero del volume {name}. Apre il volume al posto della password.',
   headerBackup: 'Backup dell’intestazione',
   headerDescription:
-    'Serve se i dati di cifratura sul disco si danneggiano. Non è un backup dei file. Contiene le chiavi valide al momento del download, quindi un backup vecchio apre il volume anche con password poi cambiate.',
+    'Permette di aprire il volume se i dati di cifratura sul disco si danneggiano. Non è un backup dei file. Usa le password valide al momento del download, anche se cambiate in seguito.',
   saveHeader: 'Scarica backup',
   encryptionFailed: 'Operazione non riuscita',
   format: 'Formatta disco',
@@ -244,12 +242,12 @@ export const it = {
   formatWarning: 'L’operazione elimina definitivamente tutti i volumi e i file del disco.',
   encryptVolume: 'Cifra il volume',
   encryptDescription:
-    'Il volume viene protetto da questa password. Senza la password, la chiave di recupero o lo sblocco automatico i file non sono leggibili.',
+    'La password protegge il volume. Senza password, chiave di recupero o sblocco automatico i file non sono leggibili.',
   encryptRecoveryHint:
-    'Dopo la formattazione è consigliata una chiave di recupero, creata dalle azioni del disco e conservata fuori dal NAS.',
+    'Dopo la formattazione è consigliato creare una chiave di recupero dalle azioni del disco e conservarla fuori dal NAS.',
   encryptDisk: 'Cifra disco',
   encryptDiskDescription:
-    'Il disco non è cifrato. Per cifrarlo il NAS lo formatta come volume LUKS2 protetto da una password, con lo sblocco automatico all’avvio come opzione.',
+    'Disco non cifrato. La cifratura richiede la formattazione come volume LUKS2 protetto da password, con sblocco automatico all’avvio facoltativo.',
   encryptedType: 'Cifrato',
   lockedStatus: 'Bloccato',
   smbUnavailable: 'I dischi di rete non sono attivi su questo NAS.',
@@ -270,7 +268,7 @@ export const it = {
   smbDisconnect: 'Scollega',
   smbEdit: 'Modifica',
   smbForget: 'Rimuovi',
-  smbForgetConfirm: 'Rimuovere {name}? I file sul server restano.',
+  smbForgetConfirm: 'Rimuovere {name}? I file sul server restano invariati.',
   smbConnected: 'Collegato',
   smbDisconnected: 'Non collegato',
   smbFailed: 'Operazione non riuscita',
