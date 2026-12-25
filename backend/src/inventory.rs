@@ -1,5 +1,4 @@
-//! The network shares mounted on the machine, answered by the `network-disks` capability. The
-//! launcher lists and classifies the local and external disks.
+//! The mounted network shares, for the `network-disks` capability.
 
 use serde::Serialize;
 use std::fs;

@@ -5,7 +5,6 @@ import { useDiskManager } from '@/composables/diskManagerContext';
 import { openNasHttps } from '@/services/nasShell';
 import type { CloudDisk } from '@/types';
 
-/** Adds a disk, or gives new credentials to the one in `disk`. */
 const props = defineProps<{ disk: CloudDisk | null; working: boolean }>();
 const emit = defineEmits<{
   save: [form: { name: string; clientId: string; clientSecret: string }];

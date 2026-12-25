@@ -80,7 +80,7 @@ export function mountNasDisk(device: string): Promise<DiskAnswer> {
   return askDisk('mount-disk', { device }, 150_000);
 }
 
-/** Asks the launcher to load the NAS again over HTTPS, where passwords may be typed. */
+/** Passwords may be typed only over HTTPS. */
 export function openNasHttps(): void {
   shell.openHttps();
 }

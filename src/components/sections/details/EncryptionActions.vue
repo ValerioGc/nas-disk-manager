@@ -23,8 +23,8 @@ const keys = computed<DiskKeys>(
 );
 
 /**
- * A key the person knows is asked before any key changes. Only a volume that opens with the
- * automatic key alone changes its keys with that one, since there is nothing else to ask.
+ * Any key already known is asked before a change. Only a volume with the automatic key alone
+ * changes its keys with that one.
  */
 const needsCurrent = computed(
   () => keys.value.password || keys.value.recovery || !keys.value.automatic,

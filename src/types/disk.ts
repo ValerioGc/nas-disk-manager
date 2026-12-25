@@ -4,7 +4,6 @@ export type DiskKind = 'local' | 'external' | 'network' | 'cloud';
 
 export type DetailTab = 'info' | 'smart' | 'actions';
 
-/** Initializing an empty disk, or formatting a data disk with volumes on it. */
 export type EraseMode = 'initialize' | 'format';
 
 export interface Disk {

@@ -27,7 +27,6 @@ export function useCloudDisks(t: ComputedRef<Translations>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let left = false;
 
-  /** The message of a code of the launcher. */
   function reason(code?: string | null): string {
     const errors: Record<string, string> = t.value.cloudErrors;
     return (code && errors[code]) || t.value.cloudFailed;

@@ -10,10 +10,7 @@ function uuids(value: unknown): string[] {
     : [];
 }
 
-/**
- * The launcher keeps the non-removable mark for each filesystem UUID, so a disk keeps it when
- * plugged in again, and refuses to eject a marked disk.
- */
+/** The launcher keeps the mark by filesystem UUID and refuses to eject a marked disk. */
 export function useExternalDisks(
   kind: Ref<DiskKind>,
   disks: Ref<Disk[]>,

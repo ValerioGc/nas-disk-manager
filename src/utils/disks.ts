@@ -13,7 +13,6 @@ export function physicalDisk(disk: Disk): string {
   return disk.parent ?? disk.id;
 }
 
-/** The top of the chain of parents of an entry. */
 export function wholeDiskOf(disk: Disk, disks: readonly Disk[]): string {
   let current = disk;
   for (let depth = 0; current.parent && depth < 8; depth += 1) {
@@ -63,7 +62,6 @@ export function mountable(disk: Disk): boolean {
   );
 }
 
-/** An encrypted container, or the volume opened from one. */
 export function encrypted(disk: Disk, disks: readonly Disk[]): boolean {
   return (
     Boolean(disk.encryption) ||
@@ -73,7 +71,6 @@ export function encrypted(disk: Disk, disks: readonly Disk[]): boolean {
 
 const VIRTUAL_MODELS = /vbox|qemu|vmware|virtual|virtio|hyper-v|xen|parallels/i;
 
-/** Whether a model name belongs to a disk a virtual machine emulates. */
 export function virtualModel(model: string | null | undefined): boolean {
   return VIRTUAL_MODELS.test(model ?? '');
 }

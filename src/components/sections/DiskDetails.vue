@@ -53,7 +53,7 @@ const canFormat = computed(
     Boolean(disk.value.identity),
 );
 const external = computed(() => disk.value?.kind === 'external');
-/** The container of the selected entry: itself, or the closed or open volume it is the inside of. */
+/** The entry itself, or the volume it is the inside of. */
 const container = computed(() => {
   const current = disk.value;
   if (!current || !available.value) {

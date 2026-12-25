@@ -5,7 +5,7 @@ import { askNasDiskCrypt, readNasDiskEncryption, readNasDiskSecurity } from '@/s
 
 export const MIN_PASSWORD = 8;
 
-/** A password is typed only over HTTPS or on the screen of the NAS itself. */
+/** Only over HTTPS or on the screen of the NAS itself. */
 function secureConnection(): boolean {
   const page = globalThis.location;
   return page.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname);

@@ -85,7 +85,6 @@
   line-height: 1.5;
 }
 
-/* The title and the description on the left, the button that acts on them on the right. */
 .action_row {
   display: flex;
   flex-wrap: wrap;
@@ -121,7 +120,6 @@
   font-weight: 600;
 }
 
-/* A field with the button that saves it at its end. */
 .inline_field {
   display: flex;
   gap: 8px;
@@ -238,7 +236,6 @@ button[aria-disabled='true'] {
   overflow-wrap: anywhere;
 }
 
-/* The network and cloud disks, each with its actions. */
 .share_list {
   display: grid;
   gap: 12px;
@@ -276,7 +273,6 @@ button[aria-disabled='true'] {
   opacity: 0.7;
 }
 
-/* What only HTTPS allows, and the way there. */
 .https_notice {
   display: flex;
   flex-wrap: wrap;

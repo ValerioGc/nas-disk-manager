@@ -29,8 +29,8 @@ const operationError = ref('');
 const formatting = computed(() => props.mode === 'format');
 
 /**
- * A locked volume on the disk is erased only with its password or recovery key. The launcher
- * erases one that opens with the automatic key alone without asking.
+ * A locked volume is erased only with its password or recovery key, unless it opens with the
+ * automatic key alone.
  */
 const lockedNeedsKey = computed(() =>
   disks.value.some(
@@ -47,10 +47,7 @@ const needsHttps = computed(
   () => !secure && (lockedNeedsKey.value || (available.value && internal.value)),
 );
 
-/**
- * An encrypted volume always gets a password, so it never depends on the automatic key alone.
- * The automatic key is added on top when the person wants the volume open after each start.
- */
+/** An encrypted volume always gets a password, so it never depends on the automatic key alone. */
 const keysReady = computed(
   () =>
     !encrypt.value ||
