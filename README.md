@@ -15,7 +15,7 @@ it. The wizard prepares disks without encryption, so encryption is always set up
 volume (`current`), unless the volume has only the automatic key of this NAS. Encryption does not need an encrypted system: when the launcher says the system disk is
 not encrypted or has no TPM 2.0 (`disk-security`), the automatic unlock carries a note that whoever
 takes the system disk away with the volume can open it. The network section connects shared folders
-of other computers of the local network (SMB) as disks, which Files and Backup use; the cloud section holds the introduction to cloud disks,
+of other computers of the local network (SMB) as disks, which Files and Backup use; the cloud section connects folders on Google Drive with the owner's own Google Cloud client, through the launcher that keeps the credentials,
 not there yet. The manifest asks for `cifs-utils`, which needs a launcher that installs it. Whole, empty data disks can be initialized as GPT/ext4 after an
 explicit confirmation; the privileged operation stays in the launcher, not in the process of the
 app. A data volume left unmounted can be mounted from its actions (`mount-disk`), and the launcher runs

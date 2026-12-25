@@ -1,5 +1,5 @@
 import { createNasShell, type NotificationTone } from '@valeriogc/nas-base-app';
-import type { CryptRequest, DiskAnswer, NetworkRequest } from '@/types';
+import type { CloudRequest, CryptRequest, DiskAnswer, NetworkRequest } from '@/types';
 
 export const shell = createNasShell();
 
@@ -36,6 +36,19 @@ export function readNasNetworkDisks(): Promise<DiskAnswer> {
 
 export function askNasNetworkDisk(request: NetworkRequest): Promise<DiskAnswer> {
   return askDisk('smb-disk', { request }, 150_000);
+}
+
+export function readNasCloudDisks(): Promise<DiskAnswer> {
+  return askDisk('cloud-disks', {}, 10_000);
+}
+
+export function readNasCloudUsage(id: string): Promise<DiskAnswer> {
+  return askDisk('cloud-usage', { id }, 60_000);
+}
+
+/** The launcher waits for the service, which may be slow to answer. */
+export function askNasCloudDisk(request: CloudRequest): Promise<DiskAnswer> {
+  return askDisk('cloud-disk', { request }, 150_000);
 }
 
 export function readNasDisks(kind: 'local' | 'external'): Promise<DiskAnswer> {

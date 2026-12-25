@@ -152,7 +152,8 @@ test('the cloud section keeps its introduction and the network one its shares', 
   await expect(intro).toContainText('servizi cloud');
   await expect(intro).toContainText('backup cloud dell’app Backup');
   await expect(intro).not.toContainText('rete');
-  await expect(intro.getByRole('button', { name: 'Aggiungi' })).toBeVisible();
+  await expect(app.getByTestId('cloud_unavailable')).toBeVisible();
+  await expect(app.getByTestId('cloud_add')).toHaveCount(0);
 
   await app.getByRole('button', { name: 'Dischi di rete' }).click();
   await expect(app.getByRole('heading', { level: 1, name: 'Dischi di rete' })).toBeVisible();

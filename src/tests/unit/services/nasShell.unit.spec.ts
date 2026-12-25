@@ -7,7 +7,10 @@ import {
   notifyNasShell,
   openNasHttps,
   readNasDiskLocks,
+  askNasCloudDisk,
   askNasDiskCrypt,
+  readNasCloudDisks,
+  readNasCloudUsage,
   readNasDiskEncryption,
   readNasDisks,
   readNasDiskSmart,
@@ -238,4 +241,15 @@ it('answers the disk requests by itself outside the launcher, or when it does no
     success: false,
     error: 'Launcher unavailable',
   });
+});
+
+it('asks about the cloud disks in their own messages', () => {
+  void readNasCloudDisks();
+  void readNasCloudUsage('c-0123456789ab');
+  void askNasCloudDisk({ op: 'cloudCancel' });
+  expect(parent.postMessage.mock.calls.map(([message]) => message)).toEqual([
+    expect.objectContaining({ type: 'cloud-disks' }),
+    expect.objectContaining({ type: 'cloud-usage', id: 'c-0123456789ab' }),
+    expect.objectContaining({ type: 'cloud-disk', request: { op: 'cloudCancel' } }),
+  ]);
 });
