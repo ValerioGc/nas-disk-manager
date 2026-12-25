@@ -3,7 +3,7 @@
   "app": {
     "id": "nas-disk-manager",
     "name": "Dischi",
-    "version": "0.9.4",
+    "version": "0.9.5",
     "icon": "icon.svg",
     "category": "storage",
     "system": true
