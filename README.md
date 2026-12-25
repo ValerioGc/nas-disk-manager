@@ -25,7 +25,7 @@ shown, a virtual disk included, and keeps the answer of the launcher under its t
 
 ## Local start
 
-Requires Node.js 24, npm and Rust/Cargo.
+Requires Node.js 24, pnpm and Rust/Cargo.
 
 ```bash
 pnpm install
