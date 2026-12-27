@@ -2,6 +2,7 @@
 
 $text_soft: #718396;
 $text_faint: #8194a4;
+$danger_solid: #b12838;
 /* The error tone moved toward the text colour, so it reads well on both themes. */
 $danger_text: color-mix(in srgb, var(--tone-error) 70%, var(--heading-color));
 

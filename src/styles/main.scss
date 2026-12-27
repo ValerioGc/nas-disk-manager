@@ -174,8 +174,8 @@ input {
 }
 
 .danger_button {
-  border-color: var(--tone-error);
-  background: var(--tone-error);
+  border-color: $danger_solid;
+  background: $danger_solid;
   color: #fff;
 
   &:hover:not(:disabled) {
