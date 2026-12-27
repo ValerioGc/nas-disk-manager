@@ -2,6 +2,12 @@
 
 All notable changes to nas-disk-manager are documented in this file.
 
+## [0.9.6]
+
+### Fixed
+
+- Update @valeriogc/nas-base-app to version 0.9.7 and adjust styles for danger button.
+
 ## [0.9.5]
 
 ### Added
