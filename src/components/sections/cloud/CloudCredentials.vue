@@ -1,26 +1,26 @@
 <script setup lang="ts">
 
-import { computed, reactive } from 'vue';
+import { computed } from 'vue';
 import { useDiskManager } from '@/composables/diskManagerContext';
 import { openNasHttps } from '@/services/nasShell';
-import type { CloudDisk } from '@/types';
+import type { CloudClient } from '@/types';
 
-const props = defineProps<{ disk: CloudDisk | null; working: boolean }>();
+defineProps<{ working: boolean }>();
 const emit = defineEmits<{
-  save: [form: { name: string; clientId: string; clientSecret: string }];
+  save: [client: CloudClient];
   cancel: [];
 }>();
 
 const CONSOLE = 'https://console.cloud.google.com/';
 const { t, secure } = useDiskManager();
-const form = reactive({ name: props.disk?.name ?? '', clientId: '', clientSecret: '' });
-const complete = computed(() => Object.values(form).every((value) => value.trim()));
+/** Kept by the dialog, so a step back finds the fields as they were. */
+const form = defineModel<CloudClient>({ required: true });
+const complete = computed(() => Object.values(form.value).every((value) => value.trim()));
 
 function save() {
   emit('save', {
-    name: form.name.trim(),
-    clientId: form.clientId.trim(),
-    clientSecret: form.clientSecret.trim(),
+    clientId: form.value.clientId.trim(),
+    clientSecret: form.value.clientSecret.trim(),
   });
 }
 
@@ -39,16 +39,6 @@ function save() {
     <a class="secondary_button" :href="CONSOLE" target="_blank" rel="noopener noreferrer">{{
       t.cloudConsole
     }}</a>
-    <label v-if="!disk" class="field_label"
-      ><span>{{ t.cloudName }}</span
-      ><input
-        v-model="form.name"
-        name="cloud_name"
-        maxlength="40"
-        autocomplete="off"
-        :disabled="!secure"
-        data-testid="cloud_name"
-    /></label>
     <label class="field_label"
       ><span>{{ t.cloudClientId }}</span
       ><input
@@ -81,7 +71,7 @@ function save() {
         :disabled="working || !secure || !complete"
         data-testid="cloud_save"
       >
-        {{ disk ? t.cloudReconnect : t.cloudConnect }}
+        {{ t.cloudContinue }}
       </button>
     </div>
   </form>

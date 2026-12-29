@@ -16,10 +16,11 @@ const drive = {
 } as const;
 const pending = {
   id: null,
-  name: 'Drive',
+  name: '',
   code: 'ABCD-EFGH',
   address: 'https://www.google.com/device',
   expiresAt: 0,
+  authorized: false,
   error: null,
 };
 
@@ -87,7 +88,7 @@ describe('the cloud disks', () => {
     expect(shown('cloud_add')).toBe(false);
   });
 
-  it('connect with a code typed on the page of the service', async () => {
+  it('connect in steps, from the credentials to the folder', async () => {
     vi.useFakeTimers();
     await open({ available: true, disks: [] });
     await field('cloud_add').trigger('click');
@@ -95,11 +96,11 @@ describe('the cloud disks', () => {
     expect(field('cloud_save').attributes('disabled')).toBeDefined();
 
     ask.mockResolvedValueOnce(answer({ available: true, disks: [], pending }));
-    await field('cloud_name').setValue(' Drive ');
+    expect(field('cloud_step_credentials').attributes('aria-current')).toBe('step');
+    expect(shown('cloud_name')).toBe(false);
     await fillCredentials();
     expect(ask).toHaveBeenCalledWith({
       op: 'cloudConnect',
-      name: 'Drive',
       provider: 'google-drive',
       clientId: 'id.apps.googleusercontent.com',
       clientSecret: 'client-secret',
@@ -111,9 +112,23 @@ describe('the cloud disks', () => {
     list.mockResolvedValueOnce({ success: false, error: 'Launcher unavailable' });
     await vi.advanceTimersByTimeAsync(3000);
     expect(shown('cloud_pending')).toBe(true);
-    list.mockResolvedValue(answer({ available: true, disks: [drive], pending: null }));
+    const authorized = { ...pending, authorized: true };
+    list.mockResolvedValue(answer({ available: true, disks: [], pending: authorized }));
     await vi.advanceTimersByTimeAsync(3000);
     expect(shown('cloud_pending')).toBe(false);
+    expect(field('cloud_step_folder').attributes('aria-current')).toBe('step');
+    expect(field('cloud_create').attributes('disabled')).toBeDefined();
+
+    await field('cloud_name').setValue(' Drive ');
+    ask.mockResolvedValueOnce({ success: false, error: 'cloud_name_taken' });
+    await field('cloud_folder').trigger('submit');
+    await flushPromises();
+    expect(ask).toHaveBeenLastCalledWith({ op: 'cloudFolder', name: 'Drive' });
+    expect(field('cloud_dialog').get('[role="alert"]').text()).toBe(t.cloudErrors.cloud_name_taken);
+    expect((field('cloud_name').element as HTMLInputElement).value).toBe(' Drive ');
+    await field('cloud_folder').trigger('submit');
+    await flushPromises();
+    expect(shown('cloud_dialog')).toBe(false);
     expect(field(`cloud_${drive.id}`).text()).toContain('nas@example.com · 1.0 GB used of 15.0 GB');
 
     const reads = list.mock.calls.length;
@@ -135,6 +150,26 @@ describe('the cloud disks', () => {
     await flushPromises();
     expect(ask).toHaveBeenCalledWith({ op: 'cloudCancel' });
     expect(shown('cloud_empty')).toBe(true);
+  });
+
+  it('go back to the credentials as they were after a refusal', async () => {
+    await open({ available: true, disks: [] });
+    await field('cloud_add').trigger('click');
+    const refused = { ...pending, error: 'cloud_expired' };
+    ask.mockResolvedValueOnce(answer({ available: true, disks: [], pending: refused }));
+    await fillCredentials();
+    expect(field('cloud_pending').text()).toContain(t.cloudErrors.cloud_expired);
+
+    ask.mockResolvedValueOnce(answer({ available: true, disks: [], pending: null }));
+    await field('cloud_back').trigger('click');
+    await flushPromises();
+    expect(ask).toHaveBeenLastCalledWith({ op: 'cloudCancel' });
+    expect((field('cloud_client_secret').element as HTMLInputElement).value).toBe('client-secret');
+
+    const asked = ask.mock.calls.length;
+    await field('cloud_dialog').trigger('cancel');
+    expect(shown('cloud_dialog')).toBe(false);
+    expect(ask).toHaveBeenCalledTimes(asked);
   });
 
   it('take the credentials only over HTTPS', async () => {

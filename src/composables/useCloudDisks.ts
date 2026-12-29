@@ -52,7 +52,7 @@ export function useCloudDisks(t: ComputedRef<Translations>) {
     const known = state.value.disks.filter((disk) => disk.connected).length;
     state.value = data;
     clearTimeout(timer);
-    if (data.pending && !data.pending.error) {
+    if (data.pending && !data.pending.error && !data.pending.authorized) {
       timer = setTimeout(loadCloud, POLL_MS);
     }
     if (data.disks.filter((disk) => disk.connected).length !== known) {

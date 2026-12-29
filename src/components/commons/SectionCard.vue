@@ -37,7 +37,7 @@ defineProps<{ icon: string; title: string }>();
   flex: 1;
   min-width: 0;
 
-  > :deep(:not(.section_header, form)),
+  > :deep(:not(.section_header, form, dialog)),
   > :deep(form > :not(.form_actions)) {
     max-width: var(--section-text-width, 720px);
   }

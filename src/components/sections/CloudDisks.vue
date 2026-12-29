@@ -1,15 +1,14 @@
 <script setup lang="ts">
 
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { formatBytes } from '@valeriogc/nas-base-app';
 import SectionCard from '@/components/commons/SectionCard.vue';
-import CloudAuthorization from '@/components/sections/cloud/CloudAuthorization.vue';
-import CloudCredentials from '@/components/sections/cloud/CloudCredentials.vue';
+import CloudDialog from '@/components/sections/cloud/CloudDialog.vue';
 import { useDiskManager } from '@/composables/diskManagerContext';
 import { useCloudDisks } from '@/composables/useCloudDisks';
 import { locale } from '@/i18n';
 import { notifyNasShell } from '@/services/nasShell';
-import type { CloudDisk } from '@/types';
+import type { CloudClient, CloudDisk } from '@/types';
 import { KIND_ICONS } from '@/utils/disks';
 
 /** The launcher keeps the limit in KiB a second. */
@@ -18,13 +17,25 @@ const KIB_IN_MB = 1024;
 const { t } = useDiskManager();
 const { state, usage, working, cloudError, cloud: ask, reason } = useCloudDisks(t);
 
-/** Null while adding, the disk while its credentials change, undefined when the form is closed. */
-const credentials = ref<CloudDisk | null | undefined>(undefined);
+/** Null while adding, the disk while it connects again, undefined when the dialog is closed. */
+const connecting = ref<CloudDisk | null | undefined>(undefined);
 const changing = ref<{ id: string; name: string; limit: number | '' } | null>(null);
 const forgetting = ref<CloudDisk | null>(null);
 
-const pending = computed(() => state.value.pending);
-const idle = computed(() => credentials.value === undefined && !changing.value && !pending.value);
+const pending = computed(() => state.value.pending ?? null);
+const connectingOpen = computed(() => connecting.value !== undefined || pending.value !== null);
+const idle = computed(() => !connectingOpen.value && !changing.value);
+const reconnecting = computed(
+  () => connecting.value?.name ?? (pending.value?.id ? pending.value.name : ''),
+);
+
+/** Set while the dialog goes back to the credentials, which also ends the authorization. */
+let goingBack = false;
+watch(pending, (now, before) => {
+  if (before && !now && !goingBack) {
+    connecting.value = undefined;
+  }
+});
 
 function occupied(disk: CloudDisk): string {
   const known = usage.value[disk.id];
@@ -40,16 +51,31 @@ function occupied(disk: CloudDisk): string {
   return `${known.account} · ${room}`;
 }
 
-async function saveCredentials(form: { name: string; clientId: string; clientSecret: string }) {
-  const { name, clientId, clientSecret } = form;
-  const disk = credentials.value;
+async function connect(client: CloudClient) {
+  const disk = connecting.value;
   const started = await ask(
     disk
-      ? { op: 'cloudReconnect', id: disk.id, clientId, clientSecret }
-      : { op: 'cloudConnect', name, provider: 'google-drive', clientId, clientSecret },
+      ? { op: 'cloudReconnect', id: disk.id, ...client }
+      : { op: 'cloudConnect', provider: 'google-drive', ...client },
   );
-  if (started) {
-    credentials.value = undefined;
+  if (started && !pending.value) {
+    connecting.value = undefined;
+  }
+}
+
+async function goBack() {
+  const stopped = pending.value;
+  goingBack = true;
+  connecting.value ??= state.value.disks.find((disk) => disk.id === stopped?.id) ?? null;
+  await ask({ op: 'cloudCancel' });
+  await nextTick();
+  goingBack = false;
+}
+
+async function closeConnecting() {
+  if (!pending.value || (await ask({ op: 'cloudCancel' }))) {
+    connecting.value = undefined;
+    cloudError.value = '';
   }
 }
 
@@ -90,7 +116,7 @@ async function forget(trashFiles: boolean) {
         type="button"
         class="add_button"
         data-testid="cloud_add"
-        @click="credentials = null"
+        @click="connecting = null"
       >
         {{ t.cloudAdd }}
       </button>
@@ -100,13 +126,6 @@ async function forget(trashFiles: boolean) {
     <p v-if="!state.available" data-testid="cloud_unavailable">{{ t.cloudUnavailable }}</p>
     <template v-else>
       <p v-if="!state.disks.length && idle" data-testid="cloud_empty">{{ t.cloudEmpty }}</p>
-      <CloudAuthorization
-        v-if="pending"
-        :pending="pending"
-        :problem="pending.error ? reason(pending.error) : ''"
-        :working="working"
-        @cancel="ask({ op: 'cloudCancel' })"
-      />
       <ul v-if="state.disks.length" class="share_list">
         <li v-for="disk in state.disks" :key="disk.id" :data-testid="`cloud_${disk.id}`">
           <div>
@@ -132,7 +151,7 @@ async function forget(trashFiles: boolean) {
                 class="secondary_button"
                 :disabled="working || !idle"
                 data-testid="cloud_new_client"
-                @click="credentials = disk"
+                @click="connecting = disk"
               >
                 {{ t.cloudNewClient }}
               </button>
@@ -227,14 +246,21 @@ async function forget(trashFiles: boolean) {
         </div>
       </form>
 
-      <CloudCredentials
-        v-if="credentials !== undefined && !pending"
-        :disk="credentials"
+      <CloudDialog
+        v-if="connectingOpen"
+        :reconnecting="reconnecting"
+        :pending="pending"
+        :problem="pending?.error ? reason(pending.error) : ''"
+        :error="cloudError"
         :working="working"
-        @save="saveCredentials"
-        @cancel="credentials = undefined"
+        @connect="connect"
+        @create="ask({ op: 'cloudFolder', name: $event })"
+        @back="goBack"
+        @close="closeConnecting"
       />
-      <p v-if="cloudError" class="operation_error" role="alert">{{ cloudError }}</p>
+      <p v-if="cloudError && !connectingOpen" class="operation_error" role="alert">
+        {{ cloudError }}
+      </p>
     </template>
   </SectionCard>
 </template>

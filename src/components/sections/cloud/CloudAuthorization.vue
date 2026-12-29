@@ -5,7 +5,7 @@ import { useDiskManager } from '@/composables/diskManagerContext';
 import type { CloudPending } from '@/types';
 
 const props = defineProps<{ pending: CloudPending; problem: string; working: boolean }>();
-defineEmits<{ cancel: [] }>();
+defineEmits<{ back: []; cancel: [] }>();
 
 const { t } = useDiskManager();
 const page = computed(() =>
@@ -15,8 +15,7 @@ const page = computed(() =>
 </script>
 
 <template>
-  <section class="action_section authorization" data-testid="cloud_pending">
-    <h3>{{ t.cloudCodeTitle.replace('{name}', pending.name) }}</h3>
+  <section class="action_section" data-testid="cloud_pending">
     <p v-if="problem" class="operation_error" role="alert">{{ problem }}</p>
     <template v-else>
       <p>{{ t.cloudCodeText }}</p>
@@ -31,10 +30,20 @@ const page = computed(() =>
         data-testid="cloud_cancel"
         @click="$emit('cancel')"
       >
-        {{ problem ? t.close : t.cancel }}
+        {{ t.cancel }}
+      </button>
+      <button
+        v-if="problem"
+        type="button"
+        class="primary_button"
+        :disabled="working"
+        data-testid="cloud_back"
+        @click="$emit('back')"
+      >
+        {{ t.cloudBack }}
       </button>
       <a
-        v-if="page && !problem"
+        v-else-if="page"
         class="primary_button"
         :href="page"
         target="_blank"
@@ -47,10 +56,6 @@ const page = computed(() =>
 </template>
 
 <style scoped lang="scss">
-
-.authorization {
-  margin-bottom: 16px;
-}
 
 .code {
   display: block;

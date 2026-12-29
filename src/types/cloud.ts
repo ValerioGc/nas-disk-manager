@@ -17,6 +17,8 @@ export interface CloudPending {
   code: string;
   address: string;
   expiresAt: number;
+  /** The account let the NAS in, and the new disk waits for the name of its folder. */
+  authorized?: boolean;
   error?: string | null;
 }
 
@@ -34,14 +36,20 @@ export interface CloudUsage {
   total?: number | null;
 }
 
+/** The client the owner registered on the service. */
+export interface CloudClient {
+  clientId: string;
+  clientSecret: string;
+}
+
 export type CloudRequest =
   | {
       op: 'cloudConnect';
-      name: string;
       provider: CloudProvider;
       clientId: string;
       clientSecret: string;
     }
+  | { op: 'cloudFolder'; name: string }
   | { op: 'cloudReconnect'; id: string; clientId?: string; clientSecret?: string }
   | { op: 'cloudCancel' }
   | { op: 'cloudChange'; id: string; name: string; uploadLimit?: number }
