@@ -2,6 +2,12 @@
 
 All notable changes to nas-disk-manager are documented in this file.
 
+## [0.9.8]
+
+### Added
+
+- Implement cloud disk connection flow with dialog and step handling.
+
 ## [0.9.7]
 
 ### Changed
