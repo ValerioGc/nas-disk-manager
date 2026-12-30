@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "nas-disk-manager-axum"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "axum",
  "nas-app-core",
